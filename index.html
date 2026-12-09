@@ -973,67 +973,6 @@ svg.ic-lg { width: 20px; height: 20px; }
   font-variant-numeric: tabular-nums;
 }
 
-/* Niat Box */
-.niat-card {
-  background: var(--bg-ivory);
-  border: 1px dashed var(--border-strong);
-  border-radius: 14px;
-  padding: 13px 14px;
-  margin-bottom: 16px;
-}
-
-.niat-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-
-.niat-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 10.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--emerald-700);
-}
-
-.niat-badge {
-  background: var(--emerald-50);
-  border: 1px solid var(--emerald-100);
-  border-radius: 999px;
-  padding: 3px 9px;
-  font-size: 10px;
-  font-weight: 800;
-  color: var(--emerald-700);
-}
-
-.ikrar-check {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--border-soft);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--forest-900);
-  line-height: 1.48;
-  cursor: pointer;
-}
-
-.ikrar-check input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--emerald-700);
-  flex-shrink: 0;
-  margin-top: 1px;
-  cursor: pointer;
-}
-
 .jima-guide-box {
   display: none;
   background: var(--emerald-50);
@@ -2171,27 +2110,6 @@ svg.ic-lg { width: 20px; height: 20px; }
           </div>
         </div>
 
-        <!-- Panduan Ikrar & Niat Wakalah -->
-        <div class="niat-card">
-          <div class="niat-head">
-            <span class="niat-label">
-              <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-              Ikrar Niat &amp; Akad Wakalah
-            </span>
-            <span class="niat-badge">Sesuai Syariat</span>
-          </div>
-          <p id="niatText" class="niat-body">
-            "Saya berniat menunaikan Kafarat Sumpah / Nadzar atas nama Hamba Allah sebesar Rp200.000 (10 mud makanan pokok untuk 10 orang miskin) melalui LAZIS Sultan Agung karena Allah Ta'ala."
-          </p>
-          <label class="ikrar-check">
-            <input type="checkbox" id="ikrarCheck" onchange="onIkrarToggle()">
-            <span>Saya mewakilkan penunaian &amp; penyaluran makanan kafarat ini kepada LAZIS Sultan Agung karena Allah Ta'ala.</span>
-          </label>
-          <p id="ikrarHint" style="display:none; margin-top:8px; font-size:11.5px; font-weight:700; color:#B45309;">
-            Mohon centang ikrar akad wakalah di atas terlebih dahulu sebelum melanjutkan pembayaran.
-          </p>
-        </div>
-
         <!-- Contextual Private Consultation Guide for Jima' Ramadhan -->
         <div id="jimaGuideBox" class="jima-guide-box">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -2483,11 +2401,6 @@ svg.ic-lg { width: 20px; height: 20px; }
           state.displayedAmount = d.totalAmount;
         }
 
-        document.getElementById('niatText').textContent =
-          '"Saya berniat menunaikan ' + d.cfg.label + ' atas nama ' + d.displayName +
-          ' sebesar ' + formatRp(d.totalAmount) + ' (' + d.totalMud +
-          ' mud makanan pokok untuk ' + d.totalMud + ' orang miskin) melalui LAZIS Sultan Agung karena Allah Ta\'ala."';
-
         var payUrl = PAY_BASE + '?program=' + encodeURIComponent(d.cfg.slug) +
           '&amount=' + encodeURIComponent(d.totalAmount) +
           '&name=' + encodeURIComponent(d.displayName);
@@ -2522,45 +2435,12 @@ svg.ic-lg { width: 20px; height: 20px; }
       }
 
       window.handleCheckoutClick = function(e, source) {
-        var cb = document.getElementById('ikrarCheck');
-        var hint = document.getElementById('ikrarHint');
-        if (cb && !cb.checked) {
-          if (e) e.preventDefault();
-          if (hint) hint.style.display = 'block';
-          var niatCard = document.querySelector('.niat-card');
-          if (niatCard) {
-            niatCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            niatCard.classList.remove('is-glowing');
-            void niatCard.offsetWidth;
-            niatCard.classList.add('is-glowing');
-          }
-          return false;
-        }
-        if (hint) hint.style.display = 'none';
         window.trackCheckout(source);
         return true;
       };
 
-      window.onIkrarToggle = function() {
-        var cb = document.getElementById('ikrarCheck');
-        var hint = document.getElementById('ikrarHint');
-        if (hint && cb && cb.checked) hint.style.display = 'none';
-        var niatCard = document.querySelector('.niat-card');
-        if (niatCard) {
-          niatCard.classList.remove('is-glowing');
-          void niatCard.offsetWidth;
-          niatCard.classList.add('is-glowing');
-        }
-      };
-
       function triggerFeedbackPulse() {
-        var niatCard = document.querySelector('.niat-card');
         var dockPrice = document.getElementById('stickyVal');
-        if (niatCard) {
-          niatCard.classList.remove('is-glowing');
-          void niatCard.offsetWidth;
-          niatCard.classList.add('is-glowing');
-        }
         if (dockPrice) {
           dockPrice.classList.remove('is-flashing');
           void dockPrice.offsetWidth;
