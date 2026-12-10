@@ -3,7 +3,7 @@
 Landing page resmi untuk penunaian **Kafarat Sumpah/Nadzar** dan **Kafarat Jima' di Siang Hari Ramadhan** oleh **LAZIS Sultan Agung** (SK Kemenag RI No. 614/2026).
 
 ## Informasi Live
-- **URL Live:** https://kreatf.id/kafarat-lazis-sa
+- **URL Live:** https://kreatf.id/lazis-sultanagung-kafarat
 - **Scalev Page ID:** `415705` (HTML Mode)
 - **Payment Page:** https://kreatf.id/pembayaran-resmi-lazis-sultan-agung (Page ID `390176`)
 
