@@ -134,109 +134,42 @@ svg.ic-lg { width: 20px; height: 20px; }
   overflow-x: clip;
 }
 
-/* Top Navbar (Synced with LP Pulih Bersama V2 — Non-Sticky, Non-Clickable) */
-.top-navbar {
-  background: #ffffff;
+/* Legal Ribbon + Non-Sticky Header (Synced with LP Sedekah Subuh — Non-Clickable) */
+.legal-ribbon {
+  background: var(--forest-900);
+  color: #DCEFE6;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  padding: 7px 14px;
+  letter-spacing: 0.015em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.legal-ribbon strong { color: var(--gold-200); }
+
+.top-header {
   position: relative;
-  z-index: 20;
-  border-bottom: 1px solid rgba(4, 120, 87, 0.14);
-  box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.08);
-  padding: 11px 12px;
+  z-index: 60;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(15, 61, 46, 0.09);
+  padding: 10px 16px 9px;
+}
+.header-row {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
 }
-
-.nav-brand-lockup {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-  flex-shrink: 0;
-}
-
-.nav-logo {
-  height: 44px;
-  width: auto;
-  display: block;
-  flex-shrink: 0;
-  mix-blend-mode: multiply;
-}
-
-.nav-brand-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 1px;
-  text-align: left;
-  min-width: 0;
-}
-
-.nav-brand-eyebrow {
-  font-size: 9.5px;
-  font-weight: 700;
-  color: #065f46;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-.nav-brand-name {
-  font-size: 18px;
-  font-weight: 800;
-  color: #0f172a;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.nav-brand-sk {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  font-weight: 700;
-  color: #065f46;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  padding: 4.5px 11px;
-  border-radius: 999px;
-  letter-spacing: 0.01em;
-  line-height: 1.2;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.nav-sk-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #059669;
-  flex-shrink: 0;
-  position: relative;
-}
-
-.nav-sk-dot::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(5, 150, 105, 0.55);
-  animation: dotRipple 2.6s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
-}
-
-@media (max-width: 410px) {
-  .top-navbar { padding: 9px 10px; gap: 7px; }
-  .nav-brand-lockup { gap: 6px; }
-  .nav-logo { height: 34px; }
-  .nav-brand-eyebrow { font-size: 8px; letter-spacing: 0.025em; }
-  .nav-brand-name { font-size: 14.5px; }
-  .nav-brand-sk { font-size: 9px; padding: 3.5px 8px; gap: 5px; }
-  .nav-sk-dot { width: 5px; height: 5px; }
-}
+.brand-lockup { display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; }
+.brand-logo { height: 38px; width: auto; object-fit: contain; flex-shrink: 0; mix-blend-mode: multiply; }
+.brand-meta { display: flex; flex-direction: column; line-height: 1.18; min-width: 0; }
+.brand-name { font-size: 14px; font-weight: 800; color: var(--forest-900); letter-spacing: -0.01em; }
+.brand-sub { font-size: 10.5px; font-weight: 600; color: var(--ink-500); }
 
 /* ==========================================================================
    HERO — ARCHITECTURAL EDITORIAL MOBILE CARD
@@ -1734,14 +1667,20 @@ svg.ic-lg { width: 20px; height: 20px; }
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K8LZLQZ4" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <main class="app-shell">
-    <!-- TOP NAVBAR (SYNCED WITH LP PULIH BERSAMA — NON-STICKY, NON-CLICKABLE) -->
-    <header class="top-navbar">
-      <span class="nav-brand-sk"><span class="nav-sk-dot" aria-hidden="true"></span>SK Kemenag RI No. 614/2026</span>
-      <div class="nav-brand-lockup">
-        <img src="https://cdn.scalev.com/uploads/1796196251/x8sW99FgB_3_AKyLbDJgSA/1796196251861-Hitam-Putih-Minimalis-Nama-Logo-(1).webp" alt="Logo Resmi LAZIS Sultan Agung" class="nav-logo" fetchpriority="high">
-        <div class="nav-brand-meta">
-          <span class="nav-brand-eyebrow">LAZ Provinsi Jawa Tengah</span>
-          <span class="nav-brand-name">Sultan Agung</span>
+    <!-- TOP LEGAL RIBBON -->
+    <div class="legal-ribbon">
+      <span>Berizin Resmi <strong>SK Kemenag RI No. 614/2026</strong></span>
+    </div>
+
+    <!-- TOP HEADER (SYNCED WITH LP SEDEKAH SUBUH — NON-CLICKABLE) -->
+    <header class="top-header">
+      <div class="header-row">
+        <div class="brand-lockup">
+          <img src="https://cdn.scalev.com/uploads/1796196251/x8sW99FgB_3_AKyLbDJgSA/1796196251861-Hitam-Putih-Minimalis-Nama-Logo-(1).webp" alt="Logo LAZIS Sultan Agung" class="brand-logo" width="38" height="38" fetchpriority="high">
+          <div class="brand-meta">
+            <span class="brand-name">LAZIS Sultan Agung</span>
+            <span class="brand-sub">Laz Resmi Provinsi Jawa Tengah</span>
+          </div>
         </div>
       </div>
     </header>
