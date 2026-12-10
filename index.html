@@ -2401,9 +2401,11 @@ svg.ic-lg { width: 20px; height: 20px; }
           state.displayedAmount = d.totalAmount;
         }
 
-        var payUrl = PAY_BASE + '?program=' + encodeURIComponent(d.cfg.slug) +
+        var payUrl = appendTrackingParams(
+          PAY_BASE + '?program=' + encodeURIComponent(d.cfg.slug) +
           '&amount=' + encodeURIComponent(d.totalAmount) +
-          '&name=' + encodeURIComponent(d.displayName);
+          '&name=' + encodeURIComponent(d.displayName)
+        );
 
         document.getElementById('btnCheckoutMain').href = payUrl;
         document.getElementById('btnCheckoutLabel').textContent = 'Tunaikan Kafarat ' + formatRp(d.totalAmount);
@@ -2450,10 +2452,12 @@ svg.ic-lg { width: 20px; height: 20px; }
 
       window.selectKafarat = function(type) {
         if (!KAFARAT_CONFIG[type]) return;
+        var changed = state.type !== type;
         state.type = type;
         state.dockReady = true;
         window.updateSummary(true);
         triggerFeedbackPulse();
+        if (changed) window.trackViewContent('tab_switch');
       };
 
       window.setCount = function(n) {
@@ -2531,34 +2535,117 @@ svg.ic-lg { width: 20px; height: 20px; }
         }
       };
 
+      var TRACK_PARAM_KEYS = ['gclid', 'wbraid', 'gbraid', 'fbclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+      var _capturedParams = {};
+      var _lastViewKey = '';
+
+      function captureTrackingParams() {
+        try {
+          var saved = sessionStorage.getItem('lazis_tracking_params');
+          if (saved) _capturedParams = JSON.parse(saved) || {};
+        } catch (e) {}
+        try {
+          var usp = new URLSearchParams(window.location.search);
+          var updated = false;
+          for (var i = 0; i < TRACK_PARAM_KEYS.length; i++) {
+            var k = TRACK_PARAM_KEYS[i];
+            var v = usp.get(k);
+            if (v) {
+              _capturedParams[k] = v;
+              updated = true;
+            }
+          }
+          if (updated) {
+            try { sessionStorage.setItem('lazis_tracking_params', JSON.stringify(_capturedParams)); } catch (e) {}
+          }
+        } catch (e) {}
+      }
+
+      function appendTrackingParams(url) {
+        try {
+          var out = url;
+          for (var i = 0; i < TRACK_PARAM_KEYS.length; i++) {
+            var k = TRACK_PARAM_KEYS[i];
+            if (_capturedParams[k] && out.indexOf(k + '=') === -1) {
+              out += (out.indexOf('?') === -1 ? '?' : '&') + encodeURIComponent(k) + '=' + encodeURIComponent(_capturedParams[k]);
+            }
+          }
+          return out;
+        } catch (e) {
+          return url;
+        }
+      }
+
+      function genEventId(prefix) {
+        return 'kfr_' + prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      window.trackViewContent = function(source) {
+        var d = getCurrentData();
+        var viewKey = d.cfg.slug + ':' + source;
+        if (_lastViewKey === viewKey) return;
+        _lastViewKey = viewKey;
+        var eventId = genEventId('vc');
+        try {
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({
+            event: 'view_item',
+            event_id: eventId,
+            event_category: 'Donation_Kafarat',
+            event_label: d.cfg.slug + ' - ' + source,
+            currency: 'IDR',
+            value: d.totalAmount,
+            items: [{ item_id: d.cfg.slug, item_name: d.cfg.label, item_category: 'Kafarat', price: d.totalAmount, quantity: d.count }]
+          });
+          if (typeof window.fbq === 'function') {
+            window.fbq('track', 'ViewContent', {
+              content_name: d.cfg.label,
+              content_category: 'Kafarat',
+              content_ids: [d.cfg.slug],
+              content_type: 'product',
+              value: d.totalAmount,
+              currency: 'IDR'
+            }, { eventID: eventId });
+          }
+        } catch (err) {}
+      };
+
       window.trackCheckout = function(source) {
         var d = getCurrentData();
+        var eventId = genEventId('ic');
         try {
           window.dataLayer = window.dataLayer || [];
           window.dataLayer.push({
             event: 'begin_checkout',
+            event_id: eventId,
             event_category: 'Donation_Kafarat',
             event_label: d.cfg.slug + ' - ' + source,
             value: d.totalAmount,
-            currency: 'IDR'
+            currency: 'IDR',
+            items: [{ item_id: d.cfg.slug, item_name: d.cfg.label, item_category: 'Kafarat', price: d.totalAmount, quantity: d.count }]
           });
           if (typeof window.fbq === 'function') {
             window.fbq('track', 'InitiateCheckout', {
               content_name: d.cfg.label + ' - ' + source,
               content_category: 'Kafarat',
+              content_ids: [d.cfg.slug],
+              content_type: 'product',
+              num_items: d.count,
               value: d.totalAmount,
               currency: 'IDR'
-            });
+            }, { eventID: eventId });
           }
         } catch (err) {}
       };
 
       window.trackWaContact = function(source) {
         var d = getCurrentData();
+        var eventId = genEventId('wa');
         try {
           window.dataLayer = window.dataLayer || [];
           window.dataLayer.push({
             event: 'wa_kafarat_click',
+            event_id: eventId,
             lp_source: 'kafarat-lazis-sa',
             button_location: source,
             kafarat_type: d.cfg.slug,
@@ -2568,9 +2655,11 @@ svg.ic-lg { width: 20px; height: 20px; }
           if (typeof window.fbq === 'function') {
             window.fbq('track', 'Contact', {
               content_name: d.cfg.label + ' - ' + source,
+              content_category: 'Kafarat',
+              content_ids: [d.cfg.slug],
               value: d.totalAmount,
               currency: 'IDR'
-            });
+            }, { eventID: eventId });
           }
         } catch (err) {}
       };
@@ -2667,6 +2756,7 @@ svg.ic-lg { width: 20px; height: 20px; }
                 state.dockReady = true;
                 window.updateSummary(false);
               }
+              window.trackViewContent('calc_visible');
               dockIo.disconnect();
             }
           }
@@ -2686,6 +2776,7 @@ svg.ic-lg { width: 20px; height: 20px; }
       }
 
       function init() {
+        captureTrackingParams();
         applyAngleFromUrl();
         window.updateSummary(false);
         initGalleryDots();
